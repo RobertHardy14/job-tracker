@@ -16,6 +16,7 @@ export interface AppDeps {
     disconnect(): Promise<void>;
   };
   codexStatus(): Promise<{ found: boolean; path: string | null; loggedIn: boolean; detail: string }>;
+  llmStatus(): Promise<{ provider: string; ready: boolean; detail: string }>;
   /** Hostnames accepted in the Host header (DNS-rebinding protection). */
   allowedHosts?: string[];
 }
@@ -106,8 +107,8 @@ export function createApp(deps: AppDeps) {
 
   // ---- health / auth
   api.get('/health', async (_req, res) => {
-    const [auth, codex] = await Promise.all([deps.auth.status(), deps.codexStatus()]);
-    res.json({ auth, codex: { found: codex.found, loggedIn: codex.loggedIn, path: codex.path } });
+    const [auth, codex, llm] = await Promise.all([deps.auth.status(), deps.codexStatus(), deps.llmStatus()]);
+    res.json({ auth, codex: { found: codex.found, loggedIn: codex.loggedIn, path: codex.path }, llm });
   });
   api.get('/auth/status', async (_req, res) => res.json(await deps.auth.status()));
   api.post('/auth/connect', (_req, res) => {

@@ -21,6 +21,7 @@ function setup(extractOverride: object = {}, gate?: Promise<void>) {
     refresh,
     auth: { status: async () => ({ configured: true, connected: true, account: 'me@hotmail.com', pending: false, error: null }), connect() {}, async disconnect() {} },
     codexStatus: async () => ({ found: true, path: 'codex', loggedIn: true, detail: '' }),
+    llmStatus: async () => ({ provider: 'codex', ready: true, detail: '' }),
     allowedHosts: ['127.0.0.1'],
   });
   return { repo, refresh, app, ai };

@@ -59,7 +59,7 @@ export function App() {
     }
   };
 
-  const ready = !!health?.auth.connected && !!health?.codex.loggedIn;
+  const ready = !!health?.auth.connected && !!health?.llm.ready;
   const lastSuccess = status?.lastSuccessAt;
   const stale = !lastSuccess || Date.now() - Date.parse(lastSuccess) > STALE_DAYS * 86_400_000;
 

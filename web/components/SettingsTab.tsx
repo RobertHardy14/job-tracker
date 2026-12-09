@@ -88,6 +88,22 @@ function OutlookCard({ health, onChanged }: { health: Health | null; onChanged: 
 
 function CodexCard({ health }: { health: Health | null }) {
   const c = health?.codex;
+  const llm = health?.llm;
+  if (llm?.provider === 'gemini') {
+    return (
+      <section className="card">
+        <h3>AI (Gemini free tier)</h3>
+        {llm.ready ? (
+          <p>Ready. Using the Gemini API free tier — no subscription needed; each Refresh uses a little of the daily free quota.</p>
+        ) : (
+          <p className="warn-text">
+            GEMINI_API_KEY is not set. Create a free key at <code>aistudio.google.com</code> and add it to .env.
+          </p>
+        )}
+        <p className="muted small">{llm.detail}</p>
+      </section>
+    );
+  }
   return (
     <section className="card">
       <h3>AI (Codex on your ChatGPT plan)</h3>

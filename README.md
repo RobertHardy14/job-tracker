@@ -6,8 +6,8 @@ Click **Refresh** and it:
 
 1. Reads new messages from your **Inbox and Junk** folders via Microsoft Graph (read-only, `Mail.Read`).
 2. Drops obvious noise (job-alert digests, newsletters, promos) with free keyword rules.
-3. Asks **Codex, signed in with your ChatGPT plan** (no OpenAI API key) to screen the rest and read the relevant ones,
-   in English or Spanish.
+3. Asks an AI — **Gemini's free tier** (no subscription) or **Codex on your ChatGPT plan** — to screen the rest and
+   read the relevant ones, in English or Spanish.
 4. Creates or updates applications with a timeline: applied → acknowledged → assessment → interview → offer / **rejected**.
 
 Unclear emails go to **Review**; noise goes to **Ignored** (one click to track it if the AI got it wrong). Emails found in
@@ -43,11 +43,17 @@ npm run dev                 # http://127.0.0.1:3000
 Open **Settings → Connect Outlook**. A browser tab opens on Microsoft's sign-in page. Sign in once; the token is cached
 encrypted with Windows DPAPI in `data/msal-cache.bin` and refreshed silently afterwards.
 
-### 3. Codex (ChatGPT plan)
+### 3. AI provider: Gemini (free) or Codex (ChatGPT plan)
 
-The app runs the Codex CLI that ships with the Codex desktop app, and auto-detects it. Settings shows whether it is
-found and signed in. If not signed in, run `codex login` and choose **Sign in with ChatGPT**. To use a specific binary
+**Gemini (recommended, no subscription):** create a free API key at [aistudio.google.com](https://aistudio.google.com)
+(no credit card) and set `GEMINI_API_KEY` in `.env`. The free tier's daily quota is far beyond what a personal job
+search needs. `GEMINI_MODEL` overrides the default model.
+
+**Codex (alternative):** the app can instead run the Codex CLI that ships with the Codex desktop app, signed in with
+your ChatGPT plan. If not signed in, run `codex login` and choose **Sign in with ChatGPT**. To use a specific binary
 or model, set `CODEX_PATH` / `CODEX_MODEL` in `.env`.
+
+When both are configured, Gemini wins; force one with `LLM_PROVIDER=gemini|codex` in `.env`.
 
 ## Using it
 
@@ -57,14 +63,15 @@ or model, set `CODEX_PATH` / `CODEX_MODEL` in `.env`.
   more than 7 days. Emails already fetched are kept locally.
 - Applications with no reply for 30 days (configurable) become **No response**.
 - Changing an application's status by hand **locks** it so later emails don't override it (toggle in the drawer).
-- If Codex hits your plan's usage limit, the refresh stops cleanly and the remaining emails are processed next time.
+- If the AI provider hits its usage limit, the refresh stops cleanly and the remaining emails are processed next time.
 
 ## Privacy and safety
 
 - Mail access is read-only (`Mail.Read`); the code only issues GET requests to Graph.
-- Email text you scan is sent to OpenAI through your ChatGPT account (per your ChatGPT data settings).
-- Codex runs with `--sandbox read-only`, `--ephemeral`, `--ignore-user-config` (no plugins/MCP servers) in an empty temp
-  folder, with a strict JSON output schema. Email content is treated as untrusted data in the prompt.
+- Email text you scan is sent to the configured AI provider (Google's Gemini API, or OpenAI through your ChatGPT
+  account), under that provider's data terms.
+- With Codex, it runs with `--sandbox read-only`, `--ephemeral`, `--ignore-user-config` in an empty temp folder. Either
+  way, output is constrained to a strict JSON schema and email content is treated as untrusted data in the prompt.
 - Everything else (database, tokens) stays in `data/`, which is git-ignored.
 
 ## Scripts

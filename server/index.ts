@@ -5,6 +5,9 @@ import { createApp } from './app.ts';
 import { config } from './config.ts';
 import { Repo } from './db.ts';
 import { CodexProvider } from './llm/codex.ts';
+import { GeminiProvider } from './llm/gemini.ts';
+import { resolveProviderChoice } from './llm/select.ts';
+import type { LlmProvider } from './llm/provider.ts';
 import { MailAuth } from './mail/auth.ts';
 import { GraphMailSource } from './mail/graph.ts';
 import { RefreshService } from './pipeline/refresh.ts';
@@ -20,13 +23,28 @@ const codex = new CodexProvider({
   reasoningEffort: 'low',
   tmpDir: path.join(config.dataDir, 'tmp'),
 });
-const refresh = new RefreshService(repo, () => new GraphMailSource(() => auth.getAccessToken()), codex);
+const providerChoice = resolveProviderChoice({ llmProvider: config.llmProvider, geminiApiKey: config.geminiApiKey });
+const llm: LlmProvider =
+  providerChoice === 'gemini' ? new GeminiProvider({ apiKey: config.geminiApiKey, model: config.geminiModel }) : codex;
+console.log(`LLM provider: ${providerChoice}${providerChoice === 'gemini' ? ` (${config.geminiModel})` : ''}`);
+const refresh = new RefreshService(repo, () => new GraphMailSource(() => auth.getAccessToken()), llm);
 
 const app = createApp({
   repo,
   refresh,
   auth,
   codexStatus: () => codex.status(),
+  llmStatus: async () => {
+    if (providerChoice === 'gemini') {
+      return {
+        provider: 'gemini',
+        ready: !!config.geminiApiKey,
+        detail: config.geminiApiKey ? `Gemini API key configured (${config.geminiModel}, free tier)` : 'GEMINI_API_KEY is not set in .env',
+      };
+    }
+    const c = await codex.status();
+    return { provider: 'codex', ready: c.loggedIn, detail: c.detail };
+  },
   allowedHosts: ['127.0.0.1', 'localhost'],
 });
 

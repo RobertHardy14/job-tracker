@@ -28,6 +28,7 @@ export interface RefreshStatus {
 export interface Health {
   auth: AuthStatus;
   codex: { found: boolean; loggedIn: boolean; path: string | null };
+  llm: { provider: string; ready: boolean; detail: string };
 }
 
 export interface Stats {

@@ -10,7 +10,11 @@
 ## Architecture
 - `server/mail`: MSAL public client (authority `consumers`, scopes `Mail.Read User.Read offline_access`), DPAPI token
   cache, Graph client reading `inbox` and `junkemail` with `Prefer: outlook.body-content-type="text"`.
-- `server/llm/codex.ts`: spawns `codex exec - --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check
+- `server/llm`: provider-agnostic behind `LlmProvider.runJson` (`provider.ts`). `select.ts` picks Gemini when
+  `GEMINI_API_KEY` is set, else Codex; `LLM_PROVIDER` env forces one. `gemini.ts` calls the Gemini REST API
+  (`x-goog-api-key` header, `responseSchema` after `toGeminiSchema` converts nullable unions/strips
+  `additionalProperties`); free tier, key from aistudio.google.com. 429/4xx are fatal (stop the AI phase, mail stays
+  queued). `codex.ts`: spawns `codex exec - --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check
   --sandbox read-only --json -C <empty dir> --output-schema <file> -o <file> -c model_reasoning_effort="low"`.
   The prompt goes over stdin. Never log codex stderr: it echoes the prompt (email content).
 - `server/pipeline`: prefilter (regex) → screen (AI, batches of 100, metadata + preview) → extract (AI, batches of 15,

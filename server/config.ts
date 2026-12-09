@@ -12,4 +12,7 @@ export const config = {
   msClientId: process.env.MS_CLIENT_ID?.trim() || '',
   codexPath: process.env.CODEX_PATH?.trim() || '',
   codexModel: process.env.CODEX_MODEL?.trim() || '',
+  geminiApiKey: process.env.GEMINI_API_KEY?.trim() || '',
+  geminiModel: process.env.GEMINI_MODEL?.trim() || 'gemini-4-hydrogen',
+  llmProvider: process.env.LLM_PROVIDER?.trim() || '',
 };
